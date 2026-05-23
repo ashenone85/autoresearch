@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>autoresearch &mdash; project analysis</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --border: #2d333b;
+    --text: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #7aa2f7;
+    --accent-2: #bb9af7;
+    --warn: #e0af68;
+    --ok: #9ece6a;
+    --bad: #f7768e;
+    --code-bg: #0b0f14;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    font-size: 15px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 28px; }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 {
+    font-size: 20px; margin: 36px 0 12px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--border); color: var(--accent);
+  }
+  h3 { font-size: 16px; margin: 22px 0 8px; color: var(--accent-2); }
+  p { margin: 8px 0; }
+  .lede { color: var(--muted); font-size: 14px; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #d2a8ff;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  pre code { background: none; padding: 0; color: var(--text); }
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid var(--border); padding: 8px 10px;
+    text-align: left; vertical-align: top;
+  }
+  th { background: var(--panel); color: var(--accent); font-weight: 600; }
+  .badge {
+    display: inline-block; font-size: 11px; padding: 2px 8px;
+    border-radius: 999px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .badge-fixed   { background: rgba(247,118,142,.15); color: var(--bad); border: 1px solid rgba(247,118,142,.4); }
+  .badge-edit    { background: rgba(158,206,106,.15); color: var(--ok);  border: 1px solid rgba(158,206,106,.4); }
+  .badge-spec    { background: rgba(224,175,104,.15); color: var(--warn); border: 1px solid rgba(224,175,104,.4); }
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--panel);
+    padding: 10px 14px; margin: 14px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout.bad  { border-left-color: var(--bad); }
+  .callout.ok   { border-left-color: var(--ok); }
+  .toc {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 6px; padding: 14px 18px; margin: 0 0 28px;
+  }
+  .toc ol { margin: 6px 0 0; padding-left: 22px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .grid-3 {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 6px; padding: 12px 14px;
+  }
+  .card h4 { margin: 0 0 6px; font-size: 14px; color: var(--accent-2); }
+  .card .v { font-size: 18px; font-weight: 600; color: var(--text); }
+  .card .l { font-size: 12px; color: var(--muted); }
+  .kbd {
+    font-family: ui-monospace, Menlo, monospace; font-size: 12px;
+    background: #21262d; border: 1px solid #30363d; border-bottom-width: 2px;
+    border-radius: 4px; padding: 1px 6px; color: var(--text);
+  }
+  footer {
+    margin-top: 48px; padding-top: 18px;
+    border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 13px;
+  }
+  .small { font-size: 13px; color: var(--muted); }
+  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .anchor { text-decoration: none; color: var(--muted); margin-left: 6px; opacity: 0; }
+  h2:hover .anchor, h3:hover .anchor { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>autoresearch &mdash; project analysis</h1>
+  <p class="lede">
+    A sandbox for an autonomous AI researcher: an LLM pretraining loop the agent edits, runs, and
+    iterates on indefinitely. Three files matter, one metric, one fixed 5-minute clock.
+  </p>
+  <div class="pill-row">
+    <span class="badge badge-fixed">prepare.py &mdash; fixed</span>
+    <span class="badge badge-edit">train.py &mdash; agent-editable</span>
+    <span class="badge badge-spec">program.md &mdash; loop spec</span>
+  </div>
+</header>
+
+<div class="toc">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#layout">Repository layout</a></li>
+    <li><a href="#commands">Commands &amp; setup</a></li>
+    <li><a href="#loop">The experiment loop</a></li>
+    <li><a href="#prepare">prepare.py &mdash; fixed harness</a></li>
+    <li><a href="#train">train.py &mdash; the agent's canvas</a></li>
+    <li><a href="#optimizer">MuonAdamW optimizer</a></li>
+    <li><a href="#schedules">Schedules &amp; time budget</a></li>
+    <li><a href="#constraints">Hard constraints</a></li>
+    <li><a href="#editing">Where to edit &mdash; high-leverage knobs</a></li>
+    <li><a href="#pitfalls">Pitfalls &amp; gotchas</a></li>
+  </ol>
+</div>
+
+<h2 id="overview">1. Overview <a class="anchor" href="#overview">#</a></h2>
+<p>
+  <code>autoresearch</code> is a deliberately tiny LLM pretraining setup designed to be driven by an
+  autonomous coding agent. The agent edits <code>train.py</code>, runs a fixed 5-minute training experiment,
+  reads the resulting <code>val_bpb</code> (validation bits-per-byte), commits if it improved and
+  <code>git reset</code>s otherwise &mdash; then repeats indefinitely on a dedicated branch.
+</p>
+<p>
+  The actual code is small. The artifact users iterate on is the agent's experimentation
+  <em>protocol</em> in <code>program.md</code>, not the Python files. The default <code>program.md</code> is
+  intentionally a bare-bones baseline you build on.
+</p>
+
+<div class="grid-3">
+  <div class="card"><h4>Time budget</h4><div class="v">300 s</div><div class="l">wall-clock training, excl. compile</div></div>
+  <div class="card"><h4>Metric</h4><div class="v">val_bpb</div><div class="l">vocab-size-independent; lower is better</div></div>
+  <div class="card"><h4>Vocab</h4><div class="v">8,192</div><div class="l">GPT-4-style BPE via rustbpe</div></div>
+  <div class="card"><h4>Seq length</h4><div class="v">2,048</div><div class="l">MAX_SEQ_LEN, fixed</div></div>
+  <div class="card"><h4>Eval tokens</h4><div class="v">~20.97M</div><div class="l">40 &times; 524,288</div></div>
+  <div class="card"><h4>Hardware</h4><div class="v">1&times; NVIDIA</div><div class="l">tested on H100 (SM 9.0)</div></div>
+</div>
+
+<h2 id="layout">2. Repository layout <a class="anchor" href="#layout">#</a></h2>
+<table>
+  <thead><tr><th>File</th><th>Role</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td><code>prepare.py</code></td><td>Constants, data download, tokenizer training, dataloader, <code>evaluate_bpb</code></td><td><span class="badge badge-fixed">read-only</span></td></tr>
+    <tr><td><code>train.py</code></td><td>GPT model, MuonAdamW optimizer, training loop, all hyperparameters</td><td><span class="badge badge-edit">agent edits</span></td></tr>
+    <tr><td><code>program.md</code></td><td>Agent's operating manual: setup, experiment loop, logging rules</td><td><span class="badge badge-spec">human edits</span></td></tr>
+    <tr><td><code>pyproject.toml</code></td><td>Locked dependency set; no new packages allowed</td><td><span class="badge badge-fixed">fixed</span></td></tr>
+    <tr><td><code>results.tsv</code></td><td>Per-experiment log (untracked, gitignored)</td><td>agent appends</td></tr>
+    <tr><td><code>analysis.ipynb</code>, <code>progress.png</code></td><td>Result inspection / teaser visualization</td><td>artifacts</td></tr>
+  </tbody>
+</table>
+<p class="small">Data and tokenizer are cached in <code>~/.cache/autoresearch/</code>. <code>CLAUDE.md</code> and <code>AGENTS.md</code> are
+gitignored (per-session agent prompt files).</p>
+
+<h2 id="commands">3. Commands &amp; setup <a class="anchor" href="#commands">#</a></h2>
+<pre><code>uv sync                          # install deps (Python 3.10+, single NVIDIA GPU)
+uv run prepare.py                # one-time: download shards + train BPE (~2 min)
+uv run prepare.py --num-shards N # download N training shards (val shard always pinned)
+uv run train.py                  # run one 5-minute experiment
+uv run train.py &gt; run.log 2&gt;&amp;1   # the form to use in the loop (avoid context flood)
+grep "^val_bpb:\|^peak_vram_mb:" run.log   # read result
+tail -n 50 run.log               # if grep is empty &rarr; crashed, inspect traceback</code></pre>
+
+<p>There are <strong>no tests or linters</strong>. <code>val_bpb</code> is the only ground truth.</p>
+
+<h2 id="loop">4. The experiment loop <a class="anchor" href="#loop">#</a></h2>
+<p>From <code>program.md</code>:</p>
+<ol>
+  <li>Check current branch / commit on <code>autoresearch/&lt;tag&gt;</code>.</li>
+  <li>Tune <code>train.py</code> with one experimental change.</li>
+  <li><code>git commit</code> the change.</li>
+  <li>Run <code>uv run train.py &gt; run.log 2&gt;&amp;1</code>.</li>
+  <li>Read <code>val_bpb</code> and <code>peak_vram_mb</code> with grep.</li>
+  <li>Append a row to <code>results.tsv</code> (tab-separated): <code>commit&nbsp;val_bpb&nbsp;memory_gb&nbsp;status&nbsp;description</code>.</li>
+  <li>If <code>val_bpb</code> improved &rarr; keep the commit; otherwise <code>git reset</code> the branch back.</li>
+</ol>
+
+<div class="callout warn">
+  <strong>Never stop the loop to ask.</strong> Once experimentation begins, the agent runs autonomously
+  until interrupted &mdash; the human may be asleep. If out of ideas, read papers referenced in the code,
+  re-read the in-scope files, or try more radical changes. The loop continues until the human stops it.
+</div>
+
+<p>Status values in <code>results.tsv</code>:</p>
+<table>
+  <thead><tr><th>status</th><th>meaning</th><th>val_bpb</th><th>memory_gb</th></tr></thead>
+  <tbody>
+    <tr><td><code>keep</code></td><td>improved over current best, branch advanced</td><td>measured</td><td>measured</td></tr>
+    <tr><td><code>discard</code></td><td>ran, but did not improve &mdash; reset</td><td>measured</td><td>measured</td></tr>
+    <tr><td><code>crash</code></td><td>OOM, NaN, exception, or &gt;10 min timeout</td><td><code>0.000000</code></td><td><code>0.0</code></td></tr>
+  </tbody>
+</table>
+
+<h2 id="prepare">5. prepare.py &mdash; fixed harness <a class="anchor" href="#prepare">#</a></h2>
+
+<h3>Constants (do not change)</h3>
+<table>
+  <thead><tr><th>Constant</th><th>Value</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>MAX_SEQ_LEN</code></td><td>2048</td><td>context length, also used in eval</td></tr>
+    <tr><td><code>TIME_BUDGET</code></td><td>300</td><td>training seconds (excl. compile)</td></tr>
+    <tr><td><code>EVAL_TOKENS</code></td><td>40 &times; 524288</td><td>tokens used for validation BPB</td></tr>
+    <tr><td><code>VOCAB_SIZE</code></td><td>8192</td><td>BPE merges + 4 reserved specials</td></tr>
+    <tr><td><code>VAL_SHARD</code></td><td>shard_06542.parquet</td><td>pinned validation shard</td></tr>
+  </tbody>
+</table>
+
+<h3>Pipeline</h3>
+<ol>
+  <li><strong>Download</strong> <code>climbmix-400b-shuffle</code> parquet shards from HuggingFace (default 10 training shards plus the pinned val shard).</li>
+  <li><strong>Tokenizer</strong>: train a GPT-4-style BPE with <code>rustbpe</code> on training shards, persist as a <code>tiktoken</code> pickle plus a <code>token_bytes.pt</code> lookup tensor used for byte-normalized loss.</li>
+  <li><strong>Dataloader</strong>: <code>make_dataloader</code> &mdash; BOS-aligned, best-fit packing into <code>(B, T+1)</code> rows. 100% utilization (no padding). Crops the shortest doc to fill remaining space when nothing fits. Double-buffered through pinned host memory to CUDA.</li>
+  <li><strong>Eval</strong>: <code>evaluate_bpb</code> sums per-token cross-entropy in nats, divides by total target byte length, converts to bits/byte. Special tokens (byte length 0) are masked out so the metric is vocab-size independent.</li>
+</ol>
+
+<div class="callout bad">
+  <strong>Never modify <code>evaluate_bpb</code>.</strong> It is the ground-truth metric &mdash;
+  changing it invalidates all comparisons across experiments.
+</div>
+
+<h2 id="train">6. train.py &mdash; the agent's canvas <a class="anchor" href="#train">#</a></h2>
+
+<h3>Model (GPT, decoder-only)</h3>
+<ul>
+  <li><strong>Per-layer residual scalars.</strong> Each block starts with
+    <code>x = resid_lambdas[i] * x + x0_lambdas[i] * x0</code>, mixing the post-embedding state <code>x0</code>
+    into every layer. <code>resid_lambdas</code> init to 1.0, <code>x0_lambdas</code> to 0.1.</li>
+  <li><strong>Value embeddings (ResFormer).</strong> Token-conditioned value injection on alternating layers
+    (selected by <code>has_ve(layer_idx, n_layer)</code>). Mixed in through a per-head sigmoid gate
+    <code>2 &middot; &sigma;(W &middot; x[..., :32])</code> &mdash; gate weights init to zero so the gate starts neutral (=1.0).</li>
+  <li><strong>Sliding-window attention via FA3.</strong> The <code>kernels</code> package loads
+    <code>varunneal/flash-attention-3</code> on SM 9.0 (Hopper) and <code>kernels-community/flash-attn3</code>
+    elsewhere. <code>WINDOW_PATTERN="SSSL"</code> cycles short/short/short/long over layers; the last
+    layer is forced to full window regardless of the pattern.</li>
+  <li><strong>RMSNorm</strong> with no learnable scale (<code>F.rms_norm(x, (D,))</code>). Q/K are
+    re-normed after RoPE.</li>
+  <li><strong>MLP</strong>: ReLU&sup2; activation, 4&times; expansion, no bias.</li>
+  <li><strong>Logit softcap</strong> of 15: <code>15 &middot; tanh(logits / 15)</code> applied before cross-entropy.</li>
+  <li><strong>bf16 storage</strong>: embeddings and value embeddings are cast to bf16 in
+    <code>init_weights()</code>; activations use bf16 autocast.</li>
+</ul>
+
+<h3>Width comes from depth</h3>
+<p>
+  <code>build_model_config()</code> derives width from <code>DEPTH</code>:
+</p>
+<pre><code>base_dim   = DEPTH * ASPECT_RATIO         # ASPECT_RATIO = 64
+model_dim  = round_up(base_dim, HEAD_DIM) # HEAD_DIM = 128
+num_heads  = model_dim // HEAD_DIM        # n_kv_head == n_head (no GQA by default)</code></pre>
+<p class="small">
+  So changing <code>DEPTH</code> alone scales both depth and width. To change one without the other,
+  set <code>n_embd</code> explicitly in <code>build_model_config</code> or override
+  <code>ASPECT_RATIO</code>/<code>HEAD_DIM</code>.
+</p>
+
+<h3>Forward path (per layer)</h3>
+<pre><code>x  = wte(idx); x = norm(x); x0 = x
+for i, block in enumerate(h):
+    x = resid_lambdas[i]*x + x0_lambdas[i]*x0
+    ve = value_embeds[i](idx) if has_ve(i) else None
+    x = block(x, ve, cos_sin, window_sizes[i])
+x = norm(x)
+logits = 15 * tanh(lm_head(x).float() / 15)</code></pre>
+
+<h2 id="optimizer">7. MuonAdamW optimizer <a class="anchor" href="#optimizer">#</a></h2>
+<p>
+  A single-GPU combined optimizer with two backends, both wrapped in
+  <code>torch.compile(fullgraph=True, dynamic=False)</code>:
+</p>
+<ul>
+  <li><strong>Muon</strong> on the 2D transformer matrices &mdash; polar-express orthogonalization plus
+    NorMuon variance reduction plus cautious weight decay. Matrices are <em>grouped by shape</em>
+    and <em>stacked</em> so orthogonalization runs as a batched matmul.</li>
+  <li><strong>AdamW</strong> on embeddings, lm_head, value embeddings, and per-layer scalars.</li>
+</ul>
+
+<h3>LR scaling across widths</h3>
+<p>AdamW group LRs are multiplied by <code>(model_dim / 768)^-0.5</code>, so the defaults stay
+sensible if you change <code>DEPTH</code> (which changes <code>model_dim</code>). Muon LRs additionally
+get a <code>max(1, shape[-2]/shape[-1])^0.5</code> shape factor inside <code>_step_muon</code>.</p>
+
+<h3>Why hyperparameters are 0-D CPU tensors</h3>
+<div class="callout">
+  Both <code>muon_step_fused</code> and <code>adamw_step_fused</code> are
+  <code>torch.compile(fullgraph=True)</code>. Passing scalars as Python floats would specialize the
+  compiled graph on each value &mdash; changing the LR mid-training would trigger recompilation.
+  Storing them as <strong>0-D CPU tensors</strong> on the optimizer (<code>_muon_lr_t</code>, <code>_adamw_lr_t</code>, etc.)
+  and <code>.fill_()</code>ing them in place keeps the graph stable.
+</div>
+
+<h2 id="schedules">8. Schedules &amp; time budget <a class="anchor" href="#schedules">#</a></h2>
+<p>
+  Schedules are <strong>functions of progress = total_training_time / TIME_BUDGET</strong>, not of step count.
+  That makes them robust to changes in batch size or step time.
+</p>
+<table>
+  <thead><tr><th>Schedule</th><th>Shape</th><th>Driven by</th></tr></thead>
+  <tbody>
+    <tr><td>LR multiplier</td><td>linear warmup (<code>WARMUP_RATIO</code>, default 0), flat, trapezoid warmdown (<code>WARMDOWN_RATIO=0.5</code>) ending at <code>FINAL_LR_FRAC=0.0</code></td><td>progress</td></tr>
+    <tr><td>Muon momentum</td><td>0.85 &rarr; 0.95 over first 300 steps</td><td>step count</td></tr>
+    <tr><td>Muon weight decay</td><td>linear <code>WEIGHT_DECAY &rarr; 0</code></td><td>progress</td></tr>
+  </tbody>
+</table>
+
+<h3>Time accounting</h3>
+<pre><code>if step &gt; 10:
+    total_training_time += dt    # skip first 10 steps (warm-in, kernels still compiling)
+...
+if step &gt; 10 and total_training_time &gt;= TIME_BUDGET:
+    break</code></pre>
+<p class="small">
+  This is why two runs with very different <code>num_steps</code> can both hit ~300s of training time:
+  the compile cost is excluded.
+</p>
+
+<h2 id="constraints">9. Hard constraints <a class="anchor" href="#constraints">#</a></h2>
+<div class="callout bad">
+  <ul style="margin: 4px 0;">
+    <li>Only edit <code>train.py</code>. <code>prepare.py</code> is read-only.</li>
+    <li>No new dependencies &mdash; only what's in <code>pyproject.toml</code>.</li>
+    <li><code>TIME_BUDGET = 300</code> is fixed. Kill any run exceeding 10 minutes total.</li>
+    <li><code>TOTAL_BATCH_SIZE</code> must be divisible by <code>DEVICE_BATCH_SIZE * MAX_SEQ_LEN</code> (asserted).</li>
+    <li>Simpler wins ties. A 0.001 BPB gain at the cost of 20 lines of hacky code is <em>not</em> worth keeping.</li>
+    <li>Branch convention: <code>autoresearch/&lt;tag&gt;</code> off <code>master</code>. Commit per experiment.</li>
+  </ul>
+</div>
+
+<h2 id="editing">10. Where to edit &mdash; high-leverage knobs <a class="anchor" href="#editing">#</a></h2>
+<p>The hyperparameter block around line 432 is the natural editing target:</p>
+<table>
+  <thead><tr><th>Knob</th><th>Default</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code>DEPTH</code></td><td>8</td><td>Sets both layer count and (via aspect ratio) width.</td></tr>
+    <tr><td><code>ASPECT_RATIO</code></td><td>64</td><td><code>model_dim = depth * ASPECT_RATIO</code> (rounded to <code>HEAD_DIM</code>).</td></tr>
+    <tr><td><code>HEAD_DIM</code></td><td>128</td><td>Per-head channels.</td></tr>
+    <tr><td><code>WINDOW_PATTERN</code></td><td>"SSSL"</td><td>Sliding-window pattern; last layer forced to long.</td></tr>
+    <tr><td><code>TOTAL_BATCH_SIZE</code></td><td>2&#94;19</td><td>Tokens per optimizer step. Must divide cleanly by <code>DEVICE_BATCH_SIZE * MAX_SEQ_LEN</code>.</td></tr>
+    <tr><td><code>DEVICE_BATCH_SIZE</code></td><td>128</td><td>Per-fwdbwd batch; the main VRAM lever.</td></tr>
+    <tr><td><code>MATRIX_LR</code></td><td>0.04</td><td>Muon LR for transformer matrices.</td></tr>
+    <tr><td><code>EMBEDDING_LR</code> / <code>UNEMBEDDING_LR</code></td><td>0.6 / 0.004</td><td>AdamW for input embedding / lm_head. Auto-scaled by <code>(model_dim/768)^-0.5</code>.</td></tr>
+    <tr><td><code>SCALAR_LR</code></td><td>0.5</td><td>AdamW for <code>x0_lambdas</code>; resid scalars use this &times; 0.01.</td></tr>
+    <tr><td><code>WEIGHT_DECAY</code></td><td>0.2</td><td>Cautious weight decay for Muon (linearly decays to 0).</td></tr>
+    <tr><td><code>ADAM_BETAS</code></td><td>(0.8, 0.95)</td><td>AdamW betas.</td></tr>
+    <tr><td><code>WARMUP_RATIO</code> / <code>WARMDOWN_RATIO</code> / <code>FINAL_LR_FRAC</code></td><td>0.0 / 0.5 / 0.0</td><td>LR schedule shape over progress.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="pitfalls">11. Pitfalls &amp; gotchas <a class="anchor" href="#pitfalls">#</a></h2>
+<ul>
+  <li><strong>Fast-fail.</strong> If <code>train_loss</code> is NaN or exceeds 100, the script prints
+    <code>FAIL</code> and <code>exit(1)</code>. Treat as a crash &mdash; log <code>val_bpb=0.000000</code>,
+    <code>memory_gb=0.0</code>, status <code>crash</code>.</li>
+  <li><strong>Prefetch inside the micro-step loop.</strong> The next batch is fetched <em>after</em>
+    <code>loss.backward()</code> on the previous one (line 552). If you restructure the loop, keep the
+    loader one step ahead.</li>
+  <li><strong>GC stalls.</strong> Python GC is frozen after step 0 and only collected every 5000 steps.
+    Allocations made inside the loop won't be reclaimed until then &mdash; avoid long-lived per-step Python
+    objects.</li>
+  <li><strong>MFU is H100-specific.</strong> Reported against <code>H100_BF16_PEAK_FLOPS = 989.5e12</code>;
+    take it with a grain of salt on other hardware.</li>
+  <li><strong>Compile recompilation.</strong> Don't pass Python floats into <code>muon_step_fused</code> /
+    <code>adamw_step_fused</code> &mdash; use the existing 0-D CPU tensor pattern.</li>
+  <li><strong>Window pattern length.</strong> <code>WINDOW_PATTERN</code> cycles modulo its length, so
+    odd-length patterns interact non-obviously with even/odd <code>has_ve</code> layers.</li>
+  <li><strong>VRAM is a soft constraint.</strong> Some growth is fine for real BPB gains, but don't let it
+    explode &mdash; the agent should record <code>peak_vram_mb</code> for every run.</li>
+  <li><strong>Branch hygiene.</strong> If a change doesn't improve BPB, <code>git reset --hard</code>
+    back to the last <code>keep</code> commit before trying the next idea &mdash; otherwise discards
+    pile up on the branch.</li>
+</ul>
+
+<footer>
+  <p>Generated from a static analysis of <code>README.md</code>, <code>program.md</code>,
+    <code>prepare.py</code>, <code>train.py</code>, and <code>pyproject.toml</code> at the current commit.
+    Not a substitute for reading the source &mdash; the agent should still skim <code>train.py</code> top-to-bottom
+    before its first edit.</p>
+</footer>
+
+</div>
+</body>
+</html>
